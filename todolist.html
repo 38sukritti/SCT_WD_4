@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Task Manager</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Space+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --accent: #fd79a8;
+            --dark: #0f0e17;
+            --light: #fffffe;
+            --success: #00b894;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Space Mono', monospace;
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Space Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: 0;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: var(--opacity); }
+        }
+        
+        /* Main Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+        }
+        
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+        
+        /* Current Time Display */
+        .time-display {
+            background: rgba(15, 14, 23, 0.7);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem auto;
+            max-width: 500px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+        }
+        
+        .time-display div {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Task Input */
+        .task-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(15, 14, 23, 0.7);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 5px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.3);
+        }
+        
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            align-self: flex-end;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+        
+        /* Task Lists */
+        .task-lists {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .task-lists {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .task-column {
+            background: rgba(15, 14, 23, 0.7);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            padding: 1.5rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.2);
+        }
+        
+        .task-column h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--primary);
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .task-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(253, 121, 168, 0.2);
+        }
+        
+        .task-item.completed {
+            border-left: 4px solid var(--success);
+        }
+        
+        .task-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+        
+        .task-due {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .task-btn {
+            padding: 0.3rem 0.8rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        
+        .complete-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .delete-btn {
+            background: rgba(255, 0, 0, 0.3);
+            color: white;
+        }
+        
+        .complete-btn:hover, .delete-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .task-form {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Stars Background -->
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Cosmic Task Manager</h1>
+            <p class="subtitle">Organize your universe one task at a time</p>
+        </header>
+        
+        <!-- Current Time Display -->
+        <div class="time-display">
+            <div id="current-date">Loading date...</div>
+            <div id="current-time">Loading time...</div>
+        </div>
+        
+        <!-- Task Input Form -->
+        <form class="task-form" id="taskForm">
+            <div class="form-group">
+                <label for="taskTitle">Task Title</label>
+                <input type="text" id="taskTitle" placeholder="What needs to be done?" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="taskDue">Due Date</label>
+                <input type="datetime-local" id="taskDue" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            
+            <button type="submit">Add Task</button>
+        </form>
+        
+        <!-- Task Lists -->
+        <div class="task-lists">
+            <div class="task-column">
+                <h2>Pending Tasks</h2>
+                <ul class="task-list" id="pendingTasks"></ul>
+            </div>
+            
+            <div class="task-column">
+                <h2>Completed Tasks</h2>
+                <ul class="task-list" id="completedTasks"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create animated stars
+            createStars();
+            
+            // Update time display
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Task management
+            const taskForm = document.getElementById('taskForm');
+            const pendingTasksList = document.getElementById('pendingTasks');
+            const completedTasksList = document.getElementById('completedTasks');
+            
+            let tasks = JSON.parse(localStorage.getItem('cosmicTasks')) || [];
+            
+            // Load tasks
+            renderTasks();
+            
+            // Form submission
+            taskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('taskTitle').value;
+                const due = document.getElementById('taskDue').value;
+                const priority = document.getElementById('taskPriority').value;
+                
+                const newTask = {
+                    id: Date.now(),
+                    title,
+                    due: new Date(due).getTime(),
+                    priority,
+                    completed: false,
+                    createdAt: Date.now()
+                };
+                
+                tasks.push(newTask);
+                saveTasks();
+                renderTasks();
+                
+                // Reset form
+                taskForm.reset();
+                document.getElementById('taskTitle').focus();
+            });
+            
+            // Render tasks
+            function renderTasks() {
+                pendingTasksList.innerHTML = '';
+                completedTasksList.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    pendingTasksList.innerHTML = '<div class="empty-state">No tasks yet. Add one above!</div>';
+                    completedTasksList.innerHTML = '<div class="empty-state">No completed tasks yet.</div>';
+                    return;
+                }
+                
+                // Sort tasks by due date (earliest first)
+                tasks.sort((a, b) => a.due - b.due);
+                
+                let hasPending = false;
+                let hasCompleted = false;
+                
+                tasks.forEach(task => {
+                    const taskElement = createTaskElement(task);
+                    
+                    if (task.completed) {
+                        completedTasksList.appendChild(taskElement);
+                        hasCompleted = true;
+                    } else {
+                        pendingTasksList.appendChild(taskElement);
+                        hasPending = true;
+                    }
+                });
+                
+                if (!hasPending) {
+                    pendingTasksList.innerHTML = '<div class="empty-state">All tasks completed! 🎉</div>';
+                }
+                
+                if (!hasCompleted) {
+                    completedTasksList.innerHTML = '<div class="empty-state">No completed tasks yet.</div>';
+                }
+            }
+            
+            // Create task element
+            function createTaskElement(task) {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                li.dataset.id = task.id;
+                
+                const dueDate = new Date(task.due);
+                const formattedDate = dueDate.toLocaleDateString() + ' ' + dueDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                li.innerHTML = `
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-due">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        Due: ${formattedDate}
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn complete-btn">${task.completed ? 'Undo' : 'Complete'}</button>
+                        <button class="task-btn delete-btn">Delete</button>
+                    </div>
+                `;
+                
+                // Add event listeners
+                li.querySelector('.complete-btn').addEventListener('click', function() {
+                    toggleTaskCompletion(task.id);
+                });
+                
+                li.querySelector('.delete-btn').addEventListener('click', function() {
+                    deleteTask(task.id);
+                });
+                
+                return li;
+            }
+            
+            // Toggle task completion
+            function toggleTaskCompletion(id) {
+                tasks = tasks.map(task => {
+                    if (task.id === id) {
+                        return { ...task, completed: !task.completed };
+                    }
+                    return task;
+                });
+                
+                saveTasks();
+                renderTasks();
+            }
+            
+            // Delete task
+            function deleteTask(id) {
+                tasks = tasks.filter(task => task.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+            
+            // Save tasks to localStorage
+            function saveTasks() {
+                localStorage.setItem('cosmicTasks', JSON.stringify(tasks));
+            }
+            
+            // Update time display
+            function updateTime() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                
+                document.getElementById('current-date').textContent = dateStr;
+                document.getElementById('current-time').textContent = timeStr;
+            }
+            
+            // Create animated stars
+            function createStars() {
+                const starsContainer = document.getElementById('stars');
+                const starCount = 100;
+                
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    
+                    // Random properties
+                    const size = Math.random() * 3;
+                    const x = Math.random() * 100;
+                    const y = Math.random() * 100;
+                    const opacity = Math.random();
+                    const duration = 2 + Math.random() * 3;
+                    const delay = Math.random() * 5;
+                    
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${x}%`;
+                    star.style.top = `${y}%`;
+                    star.style.setProperty('--opacity', opacity);
+                    star.style.setProperty('--duration', `${duration}s`);
+                    star.style.animationDelay = `${delay}s`;
+                    
+                    starsContainer.appendChild(star);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
